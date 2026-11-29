@@ -12,29 +12,71 @@
     <meta property="og:description" content="Backend and full-stack development for enterprise and government systems, using Laravel, Vue.js and PostgreSQL.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://norman-dev.netlify.app/">
-    <meta property="og:image" content="https://norman-dev.netlify.app/image/norman1.jpg">
+    <meta property="og:image" content="https://norman-dev.netlify.app/image/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Norman Hategyekamukama, Software Developer, Backend and Full-Stack">
     <meta property="og:site_name" content="Norman Hategyekamukama">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Norman Hategyekamukama | Software Developer">
-    <meta name="twitter:image" content="https://norman-dev.netlify.app/image/norman1.jpg">
+    <meta name="twitter:image" content="https://norman-dev.netlify.app/image/og-image.jpg">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://norman-dev.netlify.app/">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <!-- Tells Google who this site is about (helps name searches) -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Norman Hategyekamukama",
-        "alternateName": ["Norman", "Norman Mukama", "normanmukama"],
-        "url": "https://norman-dev.netlify.app/",
-        "image": "https://norman-dev.netlify.app/image/norman1.jpg",
-        "jobTitle": "Software Developer",
-        "address": { "@type": "PostalAddress", "addressLocality": "Kampala", "addressCountry": "UG" },
-        "knowsAbout": ["PHP", "Laravel", "Vue.js", "PostgreSQL", "MySQL", "REST APIs", "Microservices"],
-        "sameAs": [
-            "https://github.com/normanmukama",
-            "https://www.linkedin.com/in/norman-hategyekamukama-7b455225b/",
-            "https://norman-dev.hashnode.dev/"
+        "@graph": [
+            {
+                "@type": "ProfilePage",
+                "@id": "https://norman-dev.netlify.app/#profilepage",
+                "url": "https://norman-dev.netlify.app/",
+                "name": "Norman Hategyekamukama | Software Developer",
+                "dateModified": "2026-11-29",
+                "mainEntity": { "@id": "https://norman-dev.netlify.app/#person" }
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://norman-dev.netlify.app/#website",
+                "url": "https://norman-dev.netlify.app/",
+                "name": "Norman Hategyekamukama",
+                "alternateName": "Norman.dev",
+                "publisher": { "@id": "https://norman-dev.netlify.app/#person" }
+            },
+            {
+                "@type": "Person",
+                "@id": "https://norman-dev.netlify.app/#person",
+                "name": "Norman Hategyekamukama",
+                "givenName": "Norman",
+                "familyName": "Hategyekamukama",
+                "alternateName": ["Norman", "Norman Mukama", "Norman HategyekaMukama", "normanmukama"],
+                "url": "https://norman-dev.netlify.app/",
+                "image": "https://norman-dev.netlify.app/image/norman-hategyekamukama.jpg",
+                "jobTitle": "Software Developer",
+                "description": "Software Developer in Kampala, Uganda, building enterprise and government systems with PHP, Laravel, Vue.js and PostgreSQL.",
+                "worksFor": { "@type": "Organization", "name": "SMSONE Company", "address": { "@type": "PostalAddress", "addressLocality": "Kampala", "addressCountry": "UG" } },
+                "alumniOf": [
+                    { "@type": "CollegeOrUniversity", "name": "Victoria University", "address": { "@type": "PostalAddress", "addressLocality": "Kampala", "addressCountry": "UG" } },
+                    { "@type": "EducationalOrganization", "name": "Sai Pali Institute of Technology", "address": { "@type": "PostalAddress", "addressLocality": "Entebbe", "addressCountry": "UG" } }
+                ],
+                "hasCredential": [
+                    { "@type": "EducationalOccupationalCredential", "name": "Bachelor of Science in Software Engineering", "credentialCategory": "degree", "recognizedBy": { "@type": "CollegeOrUniversity", "name": "Victoria University" } },
+                    { "@type": "EducationalOccupationalCredential", "name": "Diploma in Software Engineering", "credentialCategory": "diploma", "recognizedBy": { "@type": "EducationalOrganization", "name": "Sai Pali Institute of Technology" } }
+                ],
+                "address": { "@type": "PostalAddress", "addressLocality": "Kampala", "addressCountry": "UG" },
+                "nationality": { "@type": "Country", "name": "Uganda" },
+                "knowsLanguage": "English",
+                "knowsAbout": ["PHP", "Laravel", "Vue.js", "JavaScript", "TypeScript", "Java", "Spring Boot", "PostgreSQL", "MySQL", "Redis", "REST APIs", "Microservices", "Domain-Driven Design", "Event-driven systems", "RabbitMQ", "Kafka", "Keycloak", "OpenSearch", "Docker", "Tailwind CSS"],
+                "sameAs": [
+                    "https://github.com/normanmukama",
+                    "https://www.linkedin.com/in/norman-hategyekamukama-7b455225b/",
+                    "https://norman-dev.hashnode.dev/"
+                ]
+            }
         ]
     }
     </script>
@@ -853,7 +895,7 @@
                             </svg>
                             <div id="hero-shock"></div>
                             <div class="hero-avatar-shell" id="hero-shell">
-                                <img src="image/norman1.jpg" alt="Norman Hategyekamukama profile photo">
+                                <img src="image/norman-hategyekamukama.jpg" alt="Norman Hategyekamukama profile photo">
                                 <div class="hero-avatar-fx" id="hero-glare"></div>
                                 <div class="hero-avatar-fx"><div id="hero-scan"></div></div>
                             </div>
@@ -1071,7 +1113,7 @@
 
                             <div class="mt-auto pt-5 border-t border-white/5 flex flex-wrap items-center justify-between gap-4">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <img src="image/norman1.jpg" alt="" width="40" height="40" loading="lazy" class="w-10 h-10 rounded-full object-cover border border-cyan-500/50">
+                                    <img src="image/norman-hategyekamukama.jpg" alt="" width="40" height="40" loading="lazy" class="w-10 h-10 rounded-full object-cover border border-cyan-500/50">
                                     <div class="text-xs leading-relaxed">
                                         <p class="text-gray-200 font-medium">Norman Hategyekamukama</p>
                                         <p class="text-gray-500">{{ featuredPost.date }} &middot; {{ featuredPost.readTime }}</p>
