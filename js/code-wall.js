@@ -74,66 +74,8 @@ vite building for production...
 ✓ modules transformed
 ✓ built, ready to ship
 $ ls projects/
-emis  parliament-messaging  gix-agency
-postkazi  wecare24  preacher-holdings` }
-        },
-        {
-            id: 'experience', label: 'EXPERIENCE',
-            a: { file: 'app/Http/Middleware/RequireRole.php', code: `<?php
-
-namespace App\\Http\\Middleware;
-
-use Closure;
-use Illuminate\\Http\\Request;
-
-class RequireRole
-{
-    // Roles come from the identity provider's token
-    public function handle(Request $request, Closure $next, string $role)
-    {
-        $claims = $request->attributes->get('token_claims', []);
-        $roles = $claims['realm_access']['roles'] ?? [];
-
-        abort_unless(in_array($role, $roles, true), 403);
-
-        return $next($request);
-    }
-}` },
-            b: { file: 'app/Domain/Orders/OrderPlaced.php', code: `<?php
-
-namespace App\\Domain\\Orders;
-
-// Domain event: what happened, in the language of the business
-final readonly class OrderPlaced
-{
-    public function __construct(
-        public string $orderId,
-        public string $customerId,
-        public int $totalInCents,
-    ) {}
-
-    public function routingKey(): string
-    {
-        return 'orders.placed';
-    }
-}
-
-// Other services react to this without knowing who sent it
-$publisher->publish(new OrderPlaced($id, $customer, $total));` },
-            c: { file: 'zsh — career', code: `$ cat ~/career.log
-[role]  Software Developer @ SMSONE Company
-        Kampala
-        Laravel, Vue.js, PostgreSQL
-        Keycloak, OpenSearch, microservices
-
-[role]  Web Developer @ GIX Agency
-        Client websites, responsive layouts
-
-[role]  Software Developer @ OSP
-        Wandegeya, Kampala
-        School management, Postkazi job portal
-        Vue.js, Tailwind CSS, WordPress
-$ git shortlog --summary --all | wc -l` }
+emis  parliament  commuza  falkon-pro  social-maze
+nuclis  era92  preacher-holdings  gix-agency  postkazi` }
         },
         {
             id: 'skills', label: 'SKILLS',
@@ -196,60 +138,6 @@ opensearch
 postgres
 rabbitmq
 redis` }
-        },
-        {
-            id: 'education', label: 'EDUCATION',
-            a: { file: 'src/main/java/Education.java', code: `package dev.norman.profile;
-
-import java.util.List;
-
-public record Education(String title, String school, String period) {
-
-    public static List<Education> all() {
-        return List.of(
-            new Education(
-                "BSc Software Engineering",
-                "Victoria University, Kampala",
-                "2026 - Present"
-            ),
-            new Education(
-                "Diploma in Software Engineering",
-                "Sai Pali Institute of Technology, Entebbe",
-                "2021 - 2024"
-            )
-        );
-    }
-}` },
-            b: { file: 'database/education.sql', code: `-- Keep learning. Keep the schema normalised.
-CREATE TABLE schools (
-    id      BIGSERIAL PRIMARY KEY,
-    name    TEXT NOT NULL,
-    city    TEXT NOT NULL
-);
-
-CREATE TABLE qualifications (
-    id          BIGSERIAL PRIMARY KEY,
-    school_id   BIGINT REFERENCES schools (id),
-    title       TEXT NOT NULL,
-    started_on  INT  NOT NULL,
-    finished_on INT
-);
-
-SELECT q.title, s.name
-FROM qualifications q
-JOIN schools s ON s.id = q.school_id
-ORDER BY q.started_on DESC;` },
-            c: { file: 'zsh — studies', code: `$ cat ~/education.txt
-2026 - Present
-  BSc Software Engineering
-  Victoria University, Kampala
-
-2021 - 2024
-  Diploma in Software Engineering
-  Sai Pali Institute of Technology, Entebbe
-  Class I: CGPA 4.7
-$ git checkout -b keep-learning
-Switched to a new branch 'keep-learning'` }
         },
         {
             id: 'blog', label: 'BLOG',
