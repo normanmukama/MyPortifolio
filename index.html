@@ -81,6 +81,15 @@
     }
     </script>
     <meta name="theme-color" content="#00f0ff">
+    <!-- Apply the visitor's saved accent colour before anything is painted -->
+    <script>
+        (function () {
+            try {
+                var accent = localStorage.getItem('accent');
+                if (['green', 'amber', 'violet'].indexOf(accent) !== -1) document.documentElement.dataset.accent = accent;
+            } catch (e) { /* storage blocked: keep the default */ }
+        })();
+    </script>
     <!-- Visitor analytics (no backend needed). Paste your IDs below; each tool stays off until its ID is set. -->
     <script>
         (function () {
@@ -112,6 +121,22 @@
     </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- The cyan and purple utilities follow the chosen accent (see :root in the styles) -->
+    <script>
+        if (window.tailwind) {
+            const accentColor = (name) => `rgba(var(--${name}), <alpha-value>)`;
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            cyan: { 200: accentColor('accent-200'), 400: accentColor('accent-400'), 500: accentColor('accent-500'), 600: accentColor('accent-600') },
+                            purple: { 600: accentColor('accent-end'), 700: accentColor('accent-end-hover') }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
     <!-- Vue.js CDN -->
     <script src="https://unpkg.com/vue@3.2.47/dist/vue.global.js"></script>
     <!-- GSAP CDN -->
@@ -129,9 +154,84 @@
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap');
 
         :root {
+            /* Accent colours. Cyan is the default; the palette button in the navbar
+               swaps the set through data-accent on <html>. Bare triplets go in rgba(). */
             --primary: #00f0ff;
+            --primary-rgb: 0, 240, 255;
             --secondary: #6e48aa;
+            --secondary-rgb: 110, 72, 170;
+            --accent-200: 165, 243, 252;
+            --accent-400: 34, 211, 238;
+            --accent-500: 6, 182, 212;
+            --accent-600: 8, 145, 178;
+            --accent-end: 147, 51, 234;
+            --accent-end-hover: 126, 34, 206;
+            --tint: #d7fbff;
+            --pale: #e9feff;
+            --shine: #b79bff;
+            --scan-rgb: 190, 252, 255;
+            --particle-outer: 158, 107, 255;
+            --particle-name: 209, 250, 255;
+            --company-alt: #a78bfa;
             --dark: #1a1a2e;
+        }
+
+        :root[data-accent="green"] {
+            --primary: #2bff9a;
+            --primary-rgb: 43, 255, 154;
+            --secondary: #1f7a8c;
+            --secondary-rgb: 31, 122, 140;
+            --accent-200: 167, 243, 208;
+            --accent-400: 52, 211, 153;
+            --accent-500: 16, 185, 129;
+            --accent-600: 5, 150, 105;
+            --accent-end: 13, 148, 136;
+            --accent-end-hover: 15, 118, 110;
+            --tint: #d9ffec;
+            --pale: #eafff5;
+            --shine: #7df0e0;
+            --scan-rgb: 200, 255, 228;
+            --particle-outer: 64, 170, 200;
+            --particle-name: 214, 255, 236;
+        }
+
+        :root[data-accent="amber"] {
+            --primary: #ffb627;
+            --primary-rgb: 255, 182, 39;
+            --secondary: #b4483a;
+            --secondary-rgb: 180, 72, 58;
+            --accent-200: 253, 230, 138;
+            --accent-400: 251, 191, 36;
+            --accent-500: 217, 119, 6;
+            --accent-600: 180, 83, 9;
+            --accent-end: 225, 29, 72;
+            --accent-end-hover: 190, 18, 60;
+            --tint: #fff3d6;
+            --pale: #fffaeb;
+            --shine: #ff9a76;
+            --scan-rgb: 255, 240, 200;
+            --particle-outer: 255, 100, 80;
+            --particle-name: 255, 242, 212;
+        }
+
+        :root[data-accent="violet"] {
+            --primary: #b794ff;
+            --primary-rgb: 183, 148, 255;
+            --secondary: #3f5fc4;
+            --secondary-rgb: 63, 95, 196;
+            --accent-200: 221, 214, 254;
+            --accent-400: 167, 139, 250;
+            --accent-500: 139, 92, 246;
+            --accent-600: 124, 58, 237;
+            --accent-end: 37, 99, 235;
+            --accent-end-hover: 29, 78, 216;
+            --tint: #efe8ff;
+            --pale: #f5f1ff;
+            --shine: #7fd4ff;
+            --scan-rgb: 226, 214, 255;
+            --particle-outer: 80, 130, 255;
+            --particle-name: 236, 228, 255;
+            --company-alt: #22d3ee;
         }
 
         * {
@@ -239,13 +339,19 @@
             background: rgba(6, 9, 22, 0.88);
         }
 
-        /* Phones skip the blur and keep cards nearly solid */
+        /* Phones have no side margins to show the wall in, so it gets a lighter tint
+           and shows faintly through the cards. No blur: it is costly on phones. */
         @media (max-width: 767px) {
+            #code-wall { height: 100vh; } /* stays put when the address bar slides away */
+            #code-wall canvas { filter: none; }
+            #code-wall::before { display: none; }
+            #code-wall::after { background: rgba(26, 26, 46, 0.5); }
+
             #projects .rounded-2xl,
                 #skills .rounded-2xl,
                 #contact .bg-glass,
             .blog-card {
-                background: rgba(13, 18, 36, 0.95) !important;
+                background: rgba(13, 18, 36, 0.86) !important;
                 -webkit-backdrop-filter: none;
                 backdrop-filter: none;
             }
@@ -271,8 +377,8 @@
             border-radius: 9999px;
             padding: 8px;
             border: 3px solid var(--primary);
-            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
-            background: radial-gradient(circle at 30% 20%, rgba(0, 240, 255, 0.1), transparent 60%), var(--dark);
+            box-shadow: 0 0 30px rgba(var(--primary-rgb), 0.2);
+            background: radial-gradient(circle at 30% 20%, rgba(var(--primary-rgb), 0.1), transparent 60%), var(--dark);
             cursor: pointer;
             will-change: transform;
         }
@@ -299,7 +405,7 @@
             inset: -14%;
             z-index: -1;
             border-radius: inherit;
-            background: radial-gradient(circle, rgba(0, 240, 255, 0.34) 40%, rgba(110, 72, 170, 0.22) 58%, transparent 71%);
+            background: radial-gradient(circle, rgba(var(--primary-rgb), 0.34) 40%, rgba(var(--secondary-rgb), 0.22) 58%, transparent 71%);
             animation: hero-breathe 4.2s ease-in-out infinite;
             pointer-events: none;
         }
@@ -324,7 +430,7 @@
         #hero-glare {
             opacity: 0;
             mix-blend-mode: screen;
-            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.34), rgba(0, 240, 255, 0.12) 28%, transparent 56%);
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.34), rgba(var(--primary-rgb), 0.12) 28%, transparent 56%);
         }
 
         #hero-scan {
@@ -334,7 +440,7 @@
             top: 0;
             height: 100%;
             opacity: 0;
-            background: linear-gradient(to bottom, transparent 40%, rgba(0, 240, 255, 0.12) 47%, rgba(190, 252, 255, 0.72) 50%, transparent 51%);
+            background: linear-gradient(to bottom, transparent 40%, rgba(var(--primary-rgb), 0.12) 47%, rgba(var(--scan-rgb), 0.72) 50%, transparent 51%);
         }
 
         #hero-shock {
@@ -369,10 +475,10 @@
             gap: 6px;
             padding: 5px 11px;
             border-radius: 9999px;
-            border: 1px solid rgba(0, 240, 255, 0.42);
+            border: 1px solid rgba(var(--primary-rgb), 0.42);
             background: rgba(13, 18, 36, 0.88);
-            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), 0 0 14px rgba(0, 240, 255, 0.14);
-            color: #d7fbff;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), 0 0 14px rgba(var(--primary-rgb), 0.14);
+            color: var(--tint);
             font-family: 'Space Mono', monospace;
             font-size: 12px;
             line-height: 1.3;
@@ -405,11 +511,11 @@
         /* White name with a cyan and violet light that sweeps across it */
         #name-text {
             display: inline-block;
-            background: linear-gradient(105deg, #ffffff 0 41%, var(--primary) 47%, #b79bff 53%, #ffffff 59% 100%) 0% 0% / 300% 100% no-repeat;
+            background: linear-gradient(105deg, #ffffff 0 41%, var(--primary) 47%, var(--shine) 53%, #ffffff 59% 100%) 0% 0% / 300% 100% no-repeat;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 22px rgba(0, 240, 255, 0.2));
+            filter: drop-shadow(0 0 22px rgba(var(--primary-rgb), 0.2));
         }
 
         #pre-caret {
@@ -426,8 +532,8 @@
         .hero-word { display: inline-block; }
 
         .hero-kw {
-            color: #d7fbff;
-            background: linear-gradient(rgba(0, 240, 255, 0.55), rgba(0, 240, 255, 0.55)) left 100% / 100% 1px no-repeat;
+            color: var(--tint);
+            background: linear-gradient(rgba(var(--primary-rgb), 0.55), rgba(var(--primary-rgb), 0.55)) left 100% / 100% 1px no-repeat;
             -webkit-box-decoration-break: clone;
             box-decoration-break: clone;
         }
@@ -453,8 +559,8 @@
             width: 40px;
             height: 40px;
             border-radius: 9999px;
-            border: 1px solid rgba(0, 240, 255, 0.25);
-            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(var(--primary-rgb), 0.25);
+            background: rgba(var(--primary-rgb), 0.08);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -465,8 +571,8 @@
         .hero-social-link:hover {
             color: var(--primary);
             transform: translateY(-3px);
-            border-color: rgba(0, 240, 255, 0.7);
-            box-shadow: 0 10px 22px rgba(0, 240, 255, 0.15);
+            border-color: rgba(var(--primary-rgb), 0.7);
+            box-shadow: 0 10px 22px rgba(var(--primary-rgb), 0.15);
         }
 
         .progress-bar {
@@ -668,7 +774,7 @@
             height: 100%;
             overflow: hidden;
             border-radius: 1rem;
-            border: 1px solid rgba(0, 240, 255, 0.3);
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
             background: #0d1224;
             transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
@@ -680,7 +786,7 @@
             inset: 0;
             z-index: -1;
             opacity: 0;
-            background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 240, 255, 0.13), rgba(110, 72, 170, 0.1) 45%, transparent 72%);
+            background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--primary-rgb), 0.13), rgba(var(--secondary-rgb), 0.1) 45%, transparent 72%);
             transition: opacity 0.35s ease;
         }
 
@@ -688,7 +794,7 @@
         a.blog-card:focus-visible {
             transform: translateY(-5px);
             border-color: var(--primary);
-            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35), 0 0 34px rgba(0, 240, 255, 0.12);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35), 0 0 34px rgba(var(--primary-rgb), 0.12);
         }
 
         a.blog-card:hover::before,
@@ -742,7 +848,7 @@
             inset: 0;
             background:
                 linear-gradient(to bottom, transparent 68%, #0d1224),
-                linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(110, 72, 170, 0.26));
+                linear-gradient(135deg, rgba(var(--primary-rgb), 0.12), rgba(var(--secondary-rgb), 0.26));
             pointer-events: none;
         }
 
@@ -770,9 +876,9 @@
             left: 14px;
             padding: 4px 11px;
             border-radius: 9999px;
-            border: 1px solid rgba(0, 240, 255, 0.5);
+            border: 1px solid rgba(var(--primary-rgb), 0.5);
             background: rgba(13, 18, 36, 0.9);
-            color: #d7fbff;
+            color: var(--tint);
             font-family: 'Space Mono', monospace;
             font-size: 11px;
             line-height: 1.5;
@@ -788,8 +894,8 @@
         .blog-chip {
             padding: 3px 10px;
             border-radius: 9999px;
-            background: rgba(0, 240, 255, 0.1);
-            color: #a5f3fc;
+            background: rgba(var(--primary-rgb), 0.1);
+            color: rgb(var(--accent-200));
             font-family: 'Space Mono', monospace;
             font-size: 11px;
             line-height: 1.5;
@@ -799,7 +905,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            color: #22d3ee;
+            color: rgb(var(--accent-400));
             font-size: 0.875rem;
             font-weight: 600;
             white-space: nowrap;
@@ -838,12 +944,12 @@
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #6e48aa;
+            background: var(--secondary);
             border-radius: 5px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #00f0ff;
+            background: var(--primary);
         }
 
         /* ===== Selected Work ===== */
@@ -876,7 +982,7 @@
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.09);
         }
-        .pw-sectors li i { font-size: 11px; color: #22d3ee; }
+        .pw-sectors li i { font-size: 11px; color: rgb(var(--accent-400)); }
 
         .pw-filter {
             display: flex;
@@ -895,7 +1001,7 @@
         }
         .pw-filter::-webkit-scrollbar { display: none; }
         .pw-tab {
-            --accent: #22d3ee;
+            --accent: rgb(var(--accent-400));
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -943,7 +1049,7 @@
         }
 
         .pw-card {
-            --accent: #22d3ee;
+            --accent: rgb(var(--accent-400));
             --mx: 50%;
             --my: 0%;
             position: relative;
@@ -980,7 +1086,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             background:
                 radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 55%),
-                radial-gradient(90% 120% at 100% 100%, rgba(110, 72, 170, 0.28), transparent 60%),
+                radial-gradient(90% 120% at 100% 100%, rgba(var(--secondary-rgb), 0.28), transparent 60%),
                 #0a0f20;
         }
         .pw-browser {
@@ -1085,12 +1191,12 @@
             color: #c8d0e0;
         }
         .pw-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #6b7a99; }
-        .pw-status.is-live { color: #a5f3fc; border-color: rgba(34, 211, 238, 0.25); background: rgba(34, 211, 238, 0.06); }
-        .pw-status.is-live .pw-status-dot { background: #22d3ee; box-shadow: 0 0 0 0 rgba(34, 211, 238, .6); animation: pw-pulse 2s infinite; }
+        .pw-status.is-live { color: rgb(var(--accent-200)); border-color: rgba(var(--accent-400), 0.25); background: rgba(var(--accent-400), 0.06); }
+        .pw-status.is-live .pw-status-dot { background: rgb(var(--accent-400)); box-shadow: 0 0 0 0 rgba(var(--accent-400), .6); animation: pw-pulse 2s infinite; }
         @keyframes pw-pulse {
-            0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, .55); }
-            70% { box-shadow: 0 0 0 7px rgba(34, 211, 238, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(var(--accent-400), .55); }
+            70% { box-shadow: 0 0 0 7px rgba(var(--accent-400), 0); }
+            100% { box-shadow: 0 0 0 0 rgba(var(--accent-400), 0); }
         }
 
         .pw-title { color: #fff; font-weight: 600; font-size: 1.25rem; line-height: 1.3; margin-bottom: 10px; }
@@ -1145,7 +1251,7 @@
         .pw-btn--solid {
             color: #061018;
             font-weight: 600;
-            background: linear-gradient(135deg, #e9feff, var(--accent));
+            background: linear-gradient(135deg, var(--pale), var(--accent));
             box-shadow: 0 8px 24px -12px var(--accent);
         }
         .pw-btn--solid:hover { transform: translateY(-1px); box-shadow: 0 12px 30px -10px var(--accent); }
@@ -1170,7 +1276,7 @@
             backdrop-filter: blur(10px);
         }
         .pw-dialog {
-            --accent: #22d3ee;
+            --accent: rgb(var(--accent-400));
             position: relative;
             width: min(760px, 100%);
             max-height: min(88vh, 900px);
@@ -1239,7 +1345,7 @@
         .pw-modal-enter-from .pw-dialog, .pw-modal-leave-to .pw-dialog { transform: translateY(18px) scale(.97); }
 
         @media (max-width: 767px) {
-            .pw-card, .pw-sectors, .pw-filter { background: rgba(13, 18, 36, 0.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+            .pw-card, .pw-sectors, .pw-filter { background: rgba(13, 18, 36, 0.86); -webkit-backdrop-filter: none; backdrop-filter: none; }
             .pw-sectors { max-width: none; }
             .pw-overlay { padding: 0; align-items: flex-end; }
             .pw-dialog { border-radius: 22px 22px 0 0; max-height: 92vh; }
@@ -1261,6 +1367,59 @@
         .text-gray-400 { color: #ccd4e2 !important; }
         .text-gray-500 { color: #a9b3c6 !important; }
         #intro-text { font-size: 1.05rem; line-height: 1.85; }
+    
+        /* ===== Accent palette ===== */
+        .accent-picker { position: relative; margin-left: 2rem; }
+        .accent-button {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 9999px;
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            background: rgba(var(--primary-rgb), 0.08);
+            color: var(--primary);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .accent-button:hover,
+        .accent-button[aria-expanded="true"] {
+            border-color: var(--primary);
+            box-shadow: 0 0 18px rgba(var(--primary-rgb), 0.25);
+        }
+        .accent-button:focus-visible,
+        .accent-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .accent-panel {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            z-index: 1000;
+            width: 184px;
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            background: #0d1224;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+        }
+        .accent-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #e3e8f1;
+            text-align: left;
+        }
+        .accent-option:hover,
+        .accent-option[aria-pressed="true"] { background: rgba(255, 255, 255, 0.07); color: #fff; }
+        .accent-swatch { width: 18px; height: 18px; border-radius: 50%; }
+        .accent-option .fa-check { margin-left: auto; font-size: 12px; color: var(--primary); }
+        @media (min-width: 1025px) { .nav-links { margin-left: auto; } }
+        /* Leaves room for the fixed menu button */
+        @media (max-width: 1024px) { .accent-picker { margin-left: auto; margin-right: 28px; } }
+        @media (max-width: 767px) { .accent-picker { margin-right: 52px; } }
     </style>
 </head>
 
@@ -1298,6 +1457,22 @@
                     {{ item.name }}
                 </li>
             </ul>
+
+            <div class="accent-picker" ref="accentPicker">
+                <button type="button" class="accent-button" aria-label="Change accent colour" aria-controls="accent-panel"
+                    :aria-expanded="accentOpen" @click="toggleAccentPicker">
+                    <i class="fas fa-palette" aria-hidden="true"></i>
+                </button>
+                <div v-show="accentOpen" id="accent-panel" class="accent-panel" role="group" aria-label="Accent colour">
+                    <button v-for="option in accents" :key="option.id" type="button" class="accent-option"
+                        :aria-pressed="accent === option.id" @click="setAccent(option.id)"
+                        data-umami-event="accent-change" :data-umami-event-accent="option.id">
+                        <span class="accent-swatch" :style="{ background: option.color }"></span>
+                        {{ option.name }}
+                        <i v-if="accent === option.id" class="fas fa-check" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </nav>
 
         <!-- Progress bar -->
@@ -1328,7 +1503,7 @@
                     <div class="flex flex-col items-center lg:ml-6 order-1 lg:order-2">
                         <div class="hero-avatar-stage" id="hero-stage">
                             <svg class="hero-track hero-track--back" viewBox="-100 -100 200 200" aria-hidden="true">
-                                <ellipse cx="0" cy="0" rx="120" ry="43.2" transform="rotate(-18)" fill="none" stroke="#00f0ff" stroke-opacity="0.26" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                                <ellipse cx="0" cy="0" rx="120" ry="43.2" transform="rotate(-18)" fill="none" style="stroke: var(--primary)" stroke-opacity="0.26" stroke-width="1" vector-effect="non-scaling-stroke"/>
                             </svg>
                             <div id="hero-shock"></div>
                             <div class="hero-avatar-shell" id="hero-shell">
@@ -1337,7 +1512,7 @@
                                 <div class="hero-avatar-fx"><div id="hero-scan"></div></div>
                             </div>
                             <svg class="hero-track hero-track--front" viewBox="-100 -100 200 200" aria-hidden="true">
-                                <path d="M -120 0 A 120 43.2 0 0 0 120 0" transform="rotate(-18)" fill="none" stroke="#00f0ff" stroke-opacity="0.26" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                                <path d="M -120 0 A 120 43.2 0 0 0 120 0" transform="rotate(-18)" fill="none" style="stroke: var(--primary)" stroke-opacity="0.26" stroke-width="1" vector-effect="non-scaling-stroke"/>
                             </svg>
                             <span class="hero-chip" aria-hidden="true">Laravel</span>
                             <span class="hero-chip" aria-hidden="true">Vue.js</span>
@@ -1775,8 +1950,8 @@
                 ];
                 // Companies the projects were delivered with
                 const companies = [
-                    { id: 'smsone', name: 'SMSONE Company', mono: 'S1', role: 'Software Developer', location: 'Kampala', accent: '#22d3ee', note: 'Enterprise and public-sector systems' },
-                    { id: 'gix', name: 'GIX Agency', mono: 'GX', role: 'Web Developer', location: '', accent: '#a78bfa', note: 'SaaS products and client websites' },
+                    { id: 'smsone', name: 'SMSONE Company', mono: 'S1', role: 'Software Developer', location: 'Kampala', accent: 'rgb(var(--accent-400))', note: 'Enterprise and public-sector systems' },
+                    { id: 'gix', name: 'GIX Agency', mono: 'GX', role: 'Web Developer', location: '', accent: 'var(--company-alt)', note: 'SaaS products and client websites' },
                     { id: 'osp', name: 'OSP', mono: 'OS', role: 'Software Developer', location: 'Wandegeya, Kampala', accent: '#60a5fa', note: '' }
                 ];
                 const companyMap = Object.fromEntries(companies.map((c) => [c.id, c]));
@@ -2079,6 +2254,46 @@
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 };
 
+                // Accent colour: cyan is the default, and the choice is remembered
+                const accents = [
+                    { id: 'cyan', name: 'Cyan', color: '#00f0ff' },
+                    { id: 'green', name: 'Green', color: '#2bff9a' },
+                    { id: 'amber', name: 'Amber', color: '#ffb627' },
+                    { id: 'violet', name: 'Violet', color: '#b794ff' }
+                ];
+                const accent = ref(document.documentElement.dataset.accent || 'cyan');
+                const accentOpen = ref(false);
+                const accentPicker = ref(null);
+
+                const syncThemeColor = () => {
+                    document.querySelector('meta[name="theme-color"]').content = accents.find((a) => a.id === accent.value).color;
+                };
+                syncThemeColor();
+
+                const setAccent = (id) => {
+                    accent.value = id;
+                    if (id === 'cyan') delete document.documentElement.dataset.accent;
+                    else document.documentElement.dataset.accent = id;
+                    try { localStorage.setItem('accent', id); } catch (e) { /* lasts for this visit only */ }
+                    syncThemeColor();
+                    // The canvases cannot read CSS variables by themselves
+                    document.dispatchEvent(new Event('accentchange'));
+                };
+
+                const toggleAccentPicker = () => {
+                    accentOpen.value = !accentOpen.value;
+                    if (accentOpen.value) mobileMenuOpen.value = false;
+                };
+
+                document.addEventListener('click', (e) => {
+                    if (accentOpen.value && !accentPicker.value.contains(e.target)) accentOpen.value = false;
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Escape' || !accentOpen.value) return;
+                    accentOpen.value = false;
+                    accentPicker.value.querySelector('.accent-button').focus();
+                });
+
                 const toggleMobileMenu = () => {
                     mobileMenuOpen.value = !mobileMenuOpen.value;
                 };
@@ -2316,8 +2531,20 @@
 
                     let lastX = new Float32Array(0), lastY = new Float32Array(0);
 
+                    // Particle colours follow the accent and glide to a new one when it changes
+                    const readParticleColors = () => {
+                        const styles = getComputedStyle(document.documentElement);
+                        return ['--primary-rgb', '--particle-outer', '--particle-name']
+                            .flatMap((name) => styles.getPropertyValue(name).split(',').map((v) => Number(v) / 255));
+                    };
+                    let colorTarget = readParticleColors();
+                    const tone = colorTarget.slice();
+                    document.addEventListener('accentchange', () => { colorTarget = readParticleColors(); });
+
                     const drawParticles = (dt, time) => {
                         const step = dt * 60;
+                        const glide = 1 - Math.exp(-dt * 5);
+                        for (let c = 0; c < 9; c++) tone[c] += (colorTarget[c] - tone[c]) * glide;
                         const { gather, orbit, alpha: master } = state;
                         const cx = cx0 + (gsap.getProperty(stage, 'x') || 0);
                         const cy = cy0 + (gsap.getProperty(stage, 'y') || 0);
@@ -2390,11 +2617,14 @@
                             if (inside && o > 0.5) a *= sa < 0 ? 0 : 0.55;
 
                             a += (0.62 - a) * e;
-                            // Blend from violet at the outer edge to your cyan near the portrait.
+                            // Blend from the outer colour at the edge to the accent near the portrait.
                             const mix = isStar ? 0.45 : u;
-                            let r = mix * 0.62, g = 0.94 - mix * 0.52, b = 1;
-                            r += (0.82 - r) * e;
-                            g += (0.98 - g) * e;
+                            let r = tone[0] + (tone[3] - tone[0]) * mix;
+                            let g = tone[1] + (tone[4] - tone[1]) * mix;
+                            let b = tone[2] + (tone[5] - tone[2]) * mix;
+                            r += (tone[6] - r) * e;
+                            g += (tone[7] - g) * e;
+                            b += (tone[8] - b) * e;
 
                             positions[i * 3] = x;
                             positions[i * 3 + 1] = y;
@@ -2717,7 +2947,13 @@
                     trackCardGlow,
                     scrollToSection,
                     scrollToTop,
-                    toggleMobileMenu
+                    toggleMobileMenu,
+                    accents,
+                    accent,
+                    accentOpen,
+                    accentPicker,
+                    toggleAccentPicker,
+                    setAccent
                 };
             }
         }).mount('#app');

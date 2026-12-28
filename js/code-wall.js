@@ -240,6 +240,16 @@ logout
         text: '#c5d3e8', comment: '#5f7196', keyword: '#b79bff', string: '#39ff88',
         number: '#ffc66d', variable: '#00f0ff', prompt: '#39ff88', dim: '#5f7196'
     };
+    let accentRgb = '0, 240, 255';
+
+    // Take the accent colours from the page's CSS variables
+    function readAccent() {
+        const styles = getComputedStyle(document.documentElement);
+        accentRgb = styles.getPropertyValue('--primary-rgb').trim() || accentRgb;
+        COLORS.variable = styles.getPropertyValue('--primary').trim() || COLORS.variable;
+        COLORS.keyword = styles.getPropertyValue('--shine').trim() || COLORS.keyword;
+    }
+    readAccent();
 
     const KEYWORDS = new Set(('abort_unless async await break case class const declare echo else export extends final ' +
         'for from function if implements import interface namespace new private public readonly record return set static ' +
@@ -250,24 +260,24 @@ logout
     // Splits one line into coloured runs. Runs always add up to the whole line.
     function highlight(line) {
         const prompt = line.match(/^\$ /);
-        if (prompt) return [{ t: '$ ', c: COLORS.prompt }, { t: line.slice(2), c: COLORS.text }];
-        if (/^\s*(\/\/|--|#(?!!)|\*)/.test(line)) return [{ t: line, c: COLORS.comment }];
-        if (/^\s*✓/.test(line)) return [{ t: line, c: COLORS.string }];
+        if (prompt) return [{ t: '$ ', c: 'prompt' }, { t: line.slice(2), c: 'text' }];
+        if (/^\s*(\/\/|--|#(?!!)|\*)/.test(line)) return [{ t: line, c: 'comment' }];
+        if (/^\s*✓/.test(line)) return [{ t: line, c: 'string' }];
 
         const runs = [];
         let last = 0;
         for (const m of line.matchAll(TOKEN)) {
-            if (m.index > last) runs.push({ t: line.slice(last, m.index), c: COLORS.text });
-            let color = COLORS.text;
-            if (m[1]) color = COLORS.string;
-            else if (m[2]) color = COLORS.variable;
-            else if (m[3]) color = COLORS.number;
-            else if (KEYWORDS.has(m[4])) color = COLORS.keyword;
-            else if (/^[A-Z][a-z]/.test(m[4])) color = COLORS.variable;
+            if (m.index > last) runs.push({ t: line.slice(last, m.index), c: 'text' });
+            let color = 'text';
+            if (m[1]) color = 'string';
+            else if (m[2]) color = 'variable';
+            else if (m[3]) color = 'number';
+            else if (KEYWORDS.has(m[4])) color = 'keyword';
+            else if (/^[A-Z][a-z]/.test(m[4])) color = 'variable';
             runs.push({ t: m[0], c: color });
             last = m.index + m[0].length;
         }
-        if (last < line.length) runs.push({ t: line.slice(last), c: COLORS.text });
+        if (last < line.length) runs.push({ t: line.slice(last), c: 'text' });
         return runs;
     }
 
@@ -354,7 +364,7 @@ logout
 
     function layout() {
         W = window.innerWidth;
-        H = window.innerHeight;
+        H = wall.clientHeight; // on phones this ignores the sliding address bar
         dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
@@ -367,7 +377,8 @@ logout
 
         const gap = 8;
         const usable = H - STATUS_HEIGHT - gap;
-        const pane = (stream, x, y, w, h, alpha, delay) => ({ stream, x, y, w, h, alpha, delay });
+        // A pane given several streams works through them one after another
+        const pane = (streams, x, y, w, h, alpha, delay) => ({ streams: [].concat(streams), x, y, w, h, alpha, delay });
 
         if (W >= 1024) {
             const side = Math.round(W * 0.27);
@@ -393,8 +404,8 @@ logout
         } else {
             const topH = Math.round(usable * 0.6);
             panes = [
-                pane('a', gap, gap, W - gap * 2, topH, 1, 0),
-                pane('c', gap, gap * 2 + topH, W - gap * 2, usable - topH - gap * 2, 1, 0.08)
+                pane(['a', 'b'], gap, gap, W - gap * 2, topH, 1, 0),
+                pane(['c', 'log'], gap, gap * 2 + topH, W - gap * 2, usable - topH - gap * 2, 1, 0.08)
             ];
         }
         measure();
@@ -411,7 +422,9 @@ logout
         segments = tops.map((top, i) => {
             const start = Math.max(0, Math.min(top - H * 0.75, maxScroll - 1));
             const end = i + 1 < tops.length ? Math.min(tops[i + 1] - H * 0.75, maxScroll) : maxScroll;
-            return { start, end: Math.max(end, start + 1) };
+            // Phone sections are many screens long, so they type several files, not one slowly
+            const files = W < 640 ? Math.max(1, Math.round((end - start) / (H * 1.5))) : 1;
+            return { start, end: Math.max(end, start + 1), files };
         });
     }
 
@@ -426,8 +439,8 @@ logout
         return 0;
     }
 
-    function drawPane(pane, section, progress, isFlashing) {
-        const stream = section[pane.stream];
+    function drawPane(pane, section, progress, fileIndex, isFlashing) {
+        const stream = section[pane.streams[fileIndex % pane.streams.length]];
         const { x, y, w, h } = pane;
         const typed = Math.floor(Math.min(1, Math.max(0, progress * 1.12 - pane.delay)) * stream.total);
 
@@ -438,7 +451,7 @@ logout
 
         ctx.fillStyle = 'rgba(6, 9, 22, 0.72)';
         ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.07)';
+        ctx.fillStyle = `rgba(${accentRgb}, 0.07)`;
         ctx.fillRect(x, y, w, TITLE_HEIGHT);
 
         // Window controls, then the file being written
@@ -479,7 +492,7 @@ logout
             for (const run of line.runs) {
                 if (remaining <= 0) break;
                 const text = remaining < run.t.length ? run.t.slice(0, remaining) : run.t;
-                ctx.fillStyle = run.c;
+                ctx.fillStyle = COLORS[run.c];
                 ctx.fillText(text, textX + column * charW, baseY);
                 column += text.length;
                 remaining -= text.length;
@@ -504,7 +517,7 @@ logout
 
         ctx.save();
         ctx.globalAlpha = pane.alpha;
-        ctx.strokeStyle = isFlashing ? 'rgba(0, 240, 255, 0.95)' : 'rgba(0, 240, 255, 0.22)';
+        ctx.strokeStyle = isFlashing ? `rgba(${accentRgb}, 0.95)` : `rgba(${accentRgb}, 0.22)`;
         ctx.lineWidth = 1;
         ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
         ctx.restore();
@@ -514,9 +527,9 @@ logout
 
     function drawStatus(sectionIndex, section, typedTotal) {
         const y = H - STATUS_HEIGHT;
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.1)';
+        ctx.fillStyle = `rgba(${accentRgb}, 0.1)`;
         ctx.fillRect(0, y, W, STATUS_HEIGHT);
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.85)';
+        ctx.fillStyle = `rgba(${accentRgb}, 0.85)`;
         ctx.fillRect(0, y, 96, STATUS_HEIGHT);
         ctx.fillStyle = '#06101f';
         ctx.fillText('NORMAN@DEV', 10, y + 15);
@@ -546,7 +559,7 @@ logout
             ctx.globalAlpha = 0.16 * amount;
             ctx.drawImage(canvas, 3 * amount, 0, W, H);
             for (let i = 0; i < 3; i++) {
-                ctx.fillStyle = i % 2 ? 'rgb(255, 0, 170)' : 'rgb(0, 240, 255)';
+                ctx.fillStyle = i % 2 ? 'rgb(255, 0, 170)' : `rgb(${accentRgb})`;
                 ctx.fillRect(0, Math.random() * H, W, 1 + Math.random() * 3);
             }
             ctx.restore();
@@ -573,6 +586,9 @@ logout
         const sectionIndex = Math.min(SECTIONS.length - 1, Math.max(0, Math.floor(shown)));
         const section = scripts[sectionIndex];
         const progress = reducedMotion ? 1 : shown - sectionIndex;
+        const files = segments[sectionIndex].files;
+        const fileIndex = Math.min(files - 1, Math.max(0, Math.floor(progress * files)));
+        const fileProgress = progress * files - fileIndex;
         const isFlashing = burst > 0.35;
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -580,7 +596,7 @@ logout
         ctx.font = `${fontSize}px "Space Mono", monospace`;
 
         let typedTotal = 0;
-        for (const pane of panes) typedTotal += drawPane(pane, section, progress, isFlashing);
+        for (const pane of panes) typedTotal += drawPane(pane, section, fileProgress, fileIndex, isFlashing);
 
         drawStatus(sectionIndex, section, typedTotal);
         drawStamp();
@@ -619,7 +635,8 @@ logout
     }
 
     function frame(time) {
-        const dt = Math.min(64, time - lastTime || 16);
+        // A frame's timestamp can predate wake(), so never let time run backwards
+        const dt = Math.min(64, Math.max(1, time - lastTime));
         lastTime = time;
 
         const visible = updateReveal();
@@ -670,8 +687,13 @@ logout
     let resizeTimer = 0;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { layout(); settleAtScroll(); }, 120);
+        resizeTimer = setTimeout(() => {
+            if (window.innerWidth === W && wall.clientHeight === H) return;
+            layout();
+            settleAtScroll();
+        }, 120);
     });
+    document.addEventListener('accentchange', () => { readAccent(); if (isVisible) draw(); });
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('load', settleAtScroll);
 
