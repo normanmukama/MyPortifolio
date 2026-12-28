@@ -146,6 +146,12 @@
             background-color: var(--dark);
         }
 
+        /* Phones widen the whole page to fit anything that sticks out sideways, so
+           clip it here. "clip" (unlike "hidden") keeps the sticky navbar working. */
+        #app {
+            overflow-x: clip;
+        }
+
         .code-font {
             font-family: 'Space Mono', monospace;
         }
@@ -551,16 +557,33 @@
                 display: block;
             }
 
+            /* Nearly solid, so page text never shows through behind the logo */
+            nav.bg-glass {
+                background: rgba(32, 32, 52, 0.96);
+            }
+
+            /* Menu links stop with the heading below the sticky navbar */
+            section[id] {
+                scroll-margin-top: 60px;
+            }
+
             .nav-links {
                 position: fixed;
                 top: 70px;
-                right: -100%;
+                right: 0;
                 width: 80%;
                 max-width: 300px;
                 height: calc(100vh - 70px);
+                height: calc(100dvh - 70px);
+                overflow-y: auto;
+                /* Hidden in place, never parked off-screen: an off-screen panel makes
+                   real phones widen the page and pushes the menu button out of view */
+                visibility: hidden;
+                -webkit-clip-path: inset(0 0 0 100%);
+                clip-path: inset(0 0 0 100%);
                 background: rgba(26, 26, 46, 0.98);
                 backdrop-filter: blur(15px);
-                transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                transition: clip-path 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s;
                 flex-direction: column;
                 padding: 2rem;
                 z-index: 999;
@@ -568,7 +591,9 @@
             }
 
             .nav-links.active {
-                right: 0;
+                visibility: visible;
+                -webkit-clip-path: inset(0 0 0 -20px);
+                clip-path: inset(0 0 0 -20px);
             }
 
             .nav-item {
@@ -1265,7 +1290,7 @@
                 </div>
             </div>
 
-            <ul class="nav-links flex md:flex-row gap-8 text-lg font-medium code-font text-gray-200" :class="{'active': mobileMenuOpen}">
+            <ul class="nav-links flex gap-8 text-lg font-medium code-font text-gray-200" :class="{'active': mobileMenuOpen}">
                 <li v-for="(item, index) in navItems" :key="index"
                     class="nav-item cursor-pointer transition code-font duration-300"
                     :class="{'active-nav text-cyan-400': activeSection === item.id}" @click="scrollToSection(item.id)"
