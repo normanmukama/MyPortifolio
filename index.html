@@ -172,66 +172,74 @@
             --scan-rgb: 190, 252, 255;
             --particle-outer: 158, 107, 255;
             --particle-name: 209, 250, 255;
-            --company-alt: #a78bfa;
+            --company-gix: #a78bfa;
+            --company-osp: #60a5fa;
+            --icon-tint: #c7d2fe;
             --dark: #1a1a2e;
+        }
+
+        /* Company colours differ only in the default look; a chosen accent covers every card */
+        :root[data-accent] {
+            --company-gix: rgb(var(--accent-400));
+            --company-osp: rgb(var(--accent-400));
+            --icon-tint: var(--tint);
         }
 
         :root[data-accent="green"] {
             --primary: #2bff9a;
             --primary-rgb: 43, 255, 154;
-            --secondary: #1f7a8c;
-            --secondary-rgb: 31, 122, 140;
+            --secondary: #12805c;
+            --secondary-rgb: 18, 128, 92;
             --accent-200: 167, 243, 208;
             --accent-400: 52, 211, 153;
             --accent-500: 16, 185, 129;
             --accent-600: 5, 150, 105;
-            --accent-end: 13, 148, 136;
-            --accent-end-hover: 15, 118, 110;
+            --accent-end: 4, 120, 87;
+            --accent-end-hover: 6, 95, 70;
             --tint: #d9ffec;
             --pale: #eafff5;
-            --shine: #7df0e0;
+            --shine: #8dffd0;
             --scan-rgb: 200, 255, 228;
-            --particle-outer: 64, 170, 200;
+            --particle-outer: 40, 190, 140;
             --particle-name: 214, 255, 236;
         }
 
         :root[data-accent="amber"] {
             --primary: #ffb627;
             --primary-rgb: 255, 182, 39;
-            --secondary: #b4483a;
-            --secondary-rgb: 180, 72, 58;
+            --secondary: #b8691a;
+            --secondary-rgb: 184, 105, 26;
             --accent-200: 253, 230, 138;
             --accent-400: 251, 191, 36;
             --accent-500: 217, 119, 6;
             --accent-600: 180, 83, 9;
-            --accent-end: 225, 29, 72;
-            --accent-end-hover: 190, 18, 60;
+            --accent-end: 180, 83, 9;
+            --accent-end-hover: 146, 64, 14;
             --tint: #fff3d6;
             --pale: #fffaeb;
-            --shine: #ff9a76;
+            --shine: #ffd98a;
             --scan-rgb: 255, 240, 200;
-            --particle-outer: 255, 100, 80;
+            --particle-outer: 255, 130, 50;
             --particle-name: 255, 242, 212;
         }
 
         :root[data-accent="violet"] {
             --primary: #b794ff;
             --primary-rgb: 183, 148, 255;
-            --secondary: #3f5fc4;
-            --secondary-rgb: 63, 95, 196;
+            --secondary: #7040d0;
+            --secondary-rgb: 112, 64, 208;
             --accent-200: 221, 214, 254;
             --accent-400: 167, 139, 250;
             --accent-500: 139, 92, 246;
             --accent-600: 124, 58, 237;
-            --accent-end: 37, 99, 235;
-            --accent-end-hover: 29, 78, 216;
+            --accent-end: 109, 40, 217;
+            --accent-end-hover: 91, 33, 182;
             --tint: #efe8ff;
             --pale: #f5f1ff;
-            --shine: #7fd4ff;
+            --shine: #dcc6ff;
             --scan-rgb: 226, 214, 255;
-            --particle-outer: 80, 130, 255;
+            --particle-outer: 125, 80, 255;
             --particle-name: 236, 228, 255;
-            --company-alt: #22d3ee;
         }
 
         * {
@@ -564,7 +572,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #c7d2fe;
+            color: var(--icon-tint);
             transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -1951,8 +1959,8 @@
                 // Companies the projects were delivered with
                 const companies = [
                     { id: 'smsone', name: 'SMSONE Company', mono: 'S1', role: 'Software Developer', location: 'Kampala', accent: 'rgb(var(--accent-400))', note: 'Enterprise and public-sector systems' },
-                    { id: 'gix', name: 'GIX Agency', mono: 'GX', role: 'Web Developer', location: '', accent: 'var(--company-alt)', note: 'SaaS products and client websites' },
-                    { id: 'osp', name: 'OSP', mono: 'OS', role: 'Software Developer', location: 'Wandegeya, Kampala', accent: '#60a5fa', note: '' }
+                    { id: 'gix', name: 'GIX Agency', mono: 'GX', role: 'Web Developer', location: '', accent: 'var(--company-gix)', note: 'SaaS products and client websites' },
+                    { id: 'osp', name: 'OSP', mono: 'OS', role: 'Software Developer', location: 'Wandegeya, Kampala', accent: 'var(--company-osp)', note: '' }
                 ];
                 const companyMap = Object.fromEntries(companies.map((c) => [c.id, c]));
 
